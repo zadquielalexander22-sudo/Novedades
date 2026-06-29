@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MicroAdmin SQL — Novedades Nay's</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Fira+Code:wght@400;500&display=swap');
+
+  :root {
+    --pink:    #e84393;
+    --purple:  #8b2fc9;
+    --lavender:#c084fc;
+    --light-purple:#f3e8ff;
+    --soft-pink:#fce4f0;
+    --white:   #ffffff;
+    --dark:    #1e0a2e;
+    --gray:    #6b5778;
+    --code-bg: #1a0a2e;
+    --pink-light:#fdf0f8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #faf5ff;
+    color: var(--dark);
+    line-height: 1.7;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 12px rgba(232,67,147,.4);
+  }
+  nav a {
+    color: var(--lavender);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    transition: background .2s, color .2s;
+  }
+  nav a:hover { background: var(--pink); color: #fff; }
+  nav .logo {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--pink);
+    margin-right: auto;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--dark) 0%, #3b0764 60%, var(--purple) 100%);
+    color: #fff;
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,67,147,.3), transparent 70%);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,132,252,.3), transparent 70%);
+  }
+  .hero-emoji { font-size: 3.5rem; display: block; margin-bottom: 0.5rem; }
+  .hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; line-height: 1.2; }
+  .hero h1 span { color: var(--lavender); }
+  .hero-sub { margin-top: 0.75rem; font-size: 0.9rem; opacity: .75; }
+  .hero-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; }
+  .hero-tag {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ── STATS ROW ── */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    background: var(--pink);
+    padding: 1.2rem 2rem;
+  }
+  .stat { text-align: center; color: #fff; }
+  .stat-num { font-size: 1.8rem; font-weight: 900; display: block; }
+  .stat-label { font-size: 0.72rem; font-weight: 700; opacity: .85; }
+
+  /* ── SECTIONS ── */
+  section {
+    max-width: 1000px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--light-purple);
+    color: var(--purple);
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+
+  section h2 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 900;
+    color: var(--dark);
+    margin-bottom: 0.4rem;
+  }
+  section h2 .accent { color: var(--pink); }
+  .section-desc {
+    color: var(--gray);
+    font-size: 0.92rem;
+    margin-bottom: 1.5rem;
+    max-width: 720px;
+  }
+
+  /* ── CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1.5px solid #e9d5ff;
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(139,47,201,.15); }
+  .card-icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+  .card h3 { font-size: 0.95rem; font-weight: 800; color: var(--purple); margin-bottom: 0.3rem; }
+  .card p { font-size: 0.82rem; color: var(--gray); }
+
+  /* ── ARCHITECTURE FLOW ── */
+  .arch-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 1.5rem 0;
+  }
+  .arch-node {
+    background: #fff;
+    border: 2px solid var(--lavender);
+    border-radius: 14px;
+    padding: 1rem 2rem;
+    text-align: center;
+    width: 100%;
+    max-width: 380px;
+  }
+  .arch-node h4 { font-size: 0.88rem; font-weight: 800; color: var(--purple); margin-bottom: 0.2rem; }
+  .arch-node p  { font-size: 0.75rem; color: var(--gray); }
+  .arch-arrow {
+    font-size: 1.3rem;
+    color: var(--pink);
+    margin: 0.25rem 0;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin-top: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  thead tr { background: var(--purple); color: #fff; }
+  thead th { padding: 0.65rem 0.9rem; text-align: left; font-weight: 700; }
+  tbody tr:nth-child(even) { background: var(--light-purple); }
+  tbody td { padding: 0.55rem 0.9rem; border-bottom: 1px solid #e9d5ff; }
+  .win { color: var(--purple); font-weight: 800; }
+  .chk { color: #16a34a; font-weight: 800; }
+
+  /* ── ENTITY CARDS ── */
+  .entity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .entity-card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid #e9d5ff;
+    font-size: 0.78rem;
+  }
+  .entity-head {
+    padding: 0.6rem 1rem;
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: #fff;
+  }
+  .entity-head.pink   { background: var(--pink); }
+  .entity-head.purple { background: var(--purple); }
+  .entity-head.rose   { background: #e11d48; }
+  .entity-head.violet { background: #7c3aed; }
+  .entity-head.indigo { background: #4338ca; }
+  .entity-head.teal   { background: #0d9488; }
+  .entity-field {
+    padding: 0.3rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-bottom: 1px solid #f3e8ff;
+  }
+  .entity-field:last-child { border-bottom: none; }
+  .pk-badge { background: var(--pink); color: #fff; font-size: 0.6rem; font-weight: 800; padding: 0.05rem 0.35rem; border-radius: 4px; }
+  .fk-badge { background: var(--purple); color: #fff; font-size: 0.6rem; font-weight: 800; padding: 0.05rem 0.35rem; border-radius: 4px; }
+  .field-type { color: #a78bfa; font-family: 'Fira Code', monospace; font-size: 0.7rem; margin-left: auto; }
+
+  /* ── CODE BLOCK ── */
+  .code-tabs { display: flex; gap: 0.5rem; margin-bottom: 0; }
+  .code-tab {
+    background: #2d1457;
+    color: var(--lavender);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.35rem 0.9rem;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid #3b1a6e;
+    border-bottom: none;
+    cursor: pointer;
+  }
+  .code-tab.active { background: var(--code-bg); color: var(--pink); }
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid #3b1a6e;
+    border-radius: 0 12px 12px 12px;
+    padding: 1.2rem 1.4rem;
+    overflow-x: auto;
+    margin-bottom: 1.2rem;
+  }
+  .code-block pre {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .kw  { color: #f472b6; }  /* keyword */
+  .fn  { color: #a78bfa; }  /* function */
+  .str { color: #86efac; }  /* string */
+  .cm  { color: #64748b; }  /* comment */
+  .num { color: #fbbf24; }  /* number */
+  .var { color: #7dd3fc; }  /* variable */
+
+  /* ── PIPELINE ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 1.5rem 0;
+    justify-content: center;
+  }
+  .pipe-step {
+    background: #fff;
+    border: 2px solid var(--lavender);
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    text-align: center;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .pipe-step .pipe-icon { font-size: 1.2rem; display: block; }
+  .pipe-step .pipe-label { font-size: 0.7rem; font-weight: 800; color: var(--purple); margin-top: 0.2rem; display: block; }
+  .pipe-step .pipe-sub { font-size: 0.62rem; color: var(--gray); }
+  .pipe-arrow { color: var(--pink); font-size: 1.1rem; margin: 0 0.3rem; flex-shrink: 0; }
+
+  /* ── TESTS TABLE ── */
+  .test-result { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; font-size: 0.82rem; }
+  .pass { color: #16a34a; }
+
+  /* ── INSTALL STEPS ── */
+  .install-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .install-step {
+    background: #fff;
+    border: 1.5px solid #e9d5ff;
+    border-radius: 14px;
+    padding: 1rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: var(--pink);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 900;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-body h4 { font-size: 0.85rem; font-weight: 800; color: var(--dark); }
+  .step-body p  { font-size: 0.75rem; color: var(--gray); margin-top: 0.15rem; }
+  .req-badge { font-size: 0.65rem; font-weight: 800; padding: 0.1rem 0.4rem; border-radius: 4px; }
+  .req { background: #dcfce7; color: #166534; }
+  .opt { background: #f3f4f6; color: #6b7280; }
+
+  /* ── CONCLUSION CARDS ── */
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .conc-card {
+    background: linear-gradient(135deg, var(--dark), #3b0764);
+    color: #fff;
+    border-radius: 16px;
+    padding: 1.25rem;
+  }
+  .conc-card .conc-icon { font-size: 1.6rem; display: block; margin-bottom: 0.5rem; }
+  .conc-card h3 { font-size: 0.9rem; font-weight: 800; color: var(--lavender); margin-bottom: 0.4rem; }
+  .conc-card p  { font-size: 0.78rem; opacity: .85; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 3px;
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--lavender));
+    border-radius: 999px;
+    margin: 3rem auto;
+    max-width: 200px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,.7);
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    font-size: 0.82rem;
+    margin-top: 4rem;
+  }
+  footer strong { color: var(--pink); }
+  footer .footer-line { margin-top: 0.5rem; opacity: .6; font-size: 0.75rem; }
+
+  /* ── NORM CARDS ── */
+  .norm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .norm-card {
+    border-left: 4px solid var(--pink);
+    background: #fff;
+    border-radius: 0 14px 14px 0;
+    padding: 1rem 1.2rem;
+  }
+  .norm-card h3 { font-size: 0.9rem; font-weight: 800; color: var(--purple); margin-bottom: 0.4rem; }
+  .norm-card p  { font-size: 0.8rem; color: var(--gray); }
+
+  /* ── SAMPLE DATA ── */
+  .sample-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    color: #fff;
+  }
+  .cat-joyeria { background: #e11d48; }
+  .cat-peluches { background: #7c3aed; }
+  .cat-tazas { background: #0d9488; }
+  .cat-papeleria { background: #b45309; }
+  .cat-juguetes { background: #1d4ed8; }
+
+  @media (max-width: 600px) {
+    .pipeline { flex-direction: column; }
+    .pipe-arrow { transform: rotate(90deg); }
+    .arch-flow { gap: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="logo">🛍️ MicroAdmin SQL</span>
+  <a href="#ctx">📋 Proyecto</a>
+  <a href="#er">⚙️ E-R</a>
+  <a href="#norm">📐 Normalización</a>
+  <a href="#tablas">🗂️ Tablas</a>
+  <a href="#crud">⚡ CRUD</a>
+  <a href="#consultas">🔍 Consultas</a>
+  <a href="#pruebas">✅ Pruebas</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-emoji">🛍️</span>
+  <h1>Sistema de Gestión para<br/><span>Novedades Nay's</span></h1>
+  <p class="hero-sub">CECyTEM · Grupo 403 · 4.º Semestre · Programación · Jun 2026 · Python + MySQL</p>
+  <div class="hero-tags">
+    <span class="hero-tag">🎁 Micronegocio Local</span>
+    <span class="hero-tag">🗄️ MySQL Relacional</span>
+    <span class="hero-tag">🐍 Python 3</span>
+    <span class="hero-tag">🖥️ Tkinter GUI</span>
+    <span class="hero-tag">📊 Reportes Dinámicos</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="stat-num">6</span><span class="stat-label">Tablas del Sistema</span></div>
+  <div class="stat"><span class="stat-num">4</span><span class="stat-label">Operaciones CRUD</span></div>
+  <div class="stat"><span class="stat-num">3</span><span class="stat-label">Formas Normales</span></div>
+  <div class="stat"><span class="stat-num">10</span><span class="stat-label">Pruebas Realizadas</span></div>
+  <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Pruebas Exitosas</span></div>
+</div>
+
+<!-- SECCIÓN 1 -->
+<section id="ctx">
+  <span class="section-badge">1 · Contextualización</span>
+  <h2>Diagnóstico de <span class="accent">Novedades Nay's</span></h2>
+  <p class="section-desc">El punto de partida: entender la problemática del micronegocio local y proponer una solución tecnológica adecuada.</p>
+
+  <p style="margin-bottom:1rem; font-size:.9rem;">La microempresa <strong>Novedades Nay's</strong>, ubicada en Trébol, Tepotzotlán, Estado de México, se dedica a la venta de papelería, regalos, accesorios, peluches, joyería y productos de temporada. A partir del análisis de su funcionamiento se identificaron problemáticas críticas en la gestión de información:</p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="card-icon">📝</span>
+      <h3>Problemática Identificada</h3>
+      <p>Ausencia de sistema digital. Control manual de inventario, riesgo de errores en precios, cantidades y registros.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🎯</span>
+      <h3>Objetivo Comunitario</h3>
+      <p>Digitalizar la gestión del negocio con un modelo relacional que reduzca errores y aporte datos confiables.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">💡</span>
+      <h3>Impacto Esperado</h3>
+      <p>Eliminar cuadernos de papel, agilizar consultas y generar reportes de ventas en tiempo real.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">👥</span>
+      <h3>Beneficiarios</h3>
+      <p>Personal administrativo de Novedades Nay's que necesite digitalizar la gestión integral del negocio.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 2 — ARQUITECTURA -->
+<section>
+  <span class="section-badge">2 · Arquitectura del Sistema</span>
+  <h2>Análisis del <span class="accent">Tipo de Proyecto</span></h2>
+  <p class="section-desc">El sistema se clasifica como un SGI de escritorio con arquitectura de tres capas: presentación (Tkinter), lógica de negocio (Python) y datos (MySQL).</p>
+
+  <div class="arch-flow">
+    <div class="arch-node">
+      <h4>👤 USUARIO</h4>
+      <p>Persona que opera el sistema en la tienda</p>
+    </div>
+    <div class="arch-arrow">↕</div>
+    <div class="arch-node" style="border-color:var(--pink)">
+      <h4>🖥️ INTERFAZ TKINTER</h4>
+      <p>Ventanas, formularios, botones — capa visual</p>
+    </div>
+    <div class="arch-arrow">↕</div>
+    <div class="arch-node" style="border-color:#a78bfa">
+      <h4>🐍 PYTHON + MYSQL CONNECTOR</h4>
+      <p>Lógica del negocio y operaciones CRUD</p>
+    </div>
+    <div class="arch-arrow">↕</div>
+    <div class="arch-node" style="border-color:#f472b6">
+      <h4>🗄️ MySQL</h4>
+      <p>Base de datos relacional — tablas normalizadas</p>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><span class="card-icon">🐍</span><h3>Python 3</h3><p>Lenguaje principal. Lógica del sistema y procesamiento de datos.</p></div>
+    <div class="card"><span class="card-icon">🗄️</span><h3>MySQL</h3><p>SGBD relacional. Almacena todas las tablas del negocio con integridad referencial.</p></div>
+    <div class="card"><span class="card-icon">🔌</span><h3>MySQL Connector</h3><p>Driver oficial que conecta Python con MySQL de forma eficiente.</p></div>
+    <div class="card"><span class="card-icon">🖼️</span><h3>Tkinter</h3><p>Biblioteca estándar de Python para construir interfaces gráficas de escritorio.</p></div>
+    <div class="card"><span class="card-icon">🧭</span><h3>phpMyAdmin</h3><p>GUI visual para administrar y explorar las tablas sin usar la terminal.</p></div>
+    <div class="card"><span class="card-icon">💻</span><h3>VS Code</h3><p>IDE principal para edición, depuración y desarrollo del sistema.</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 3 — SQL vs NoSQL -->
+<section>
+  <span class="section-badge">3 · Comparación de Modelos</span>
+  <h2>SQL vs <span class="accent">NoSQL</span></h2>
+  <p class="section-desc">¿Por qué MySQL relacional para Novedades Nay's? La integridad referencial y la consistencia de datos son clave para un negocio de venta al detalle.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Característica</th>
+          <th>Modelo NoSQL</th>
+          <th>MySQL (SQL)</th>
+          <th>Ventaja para Nay's</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Estructura de Datos</td><td>Documentos JSON flexibles</td><td>Tablas con filas y columnas</td><td class="win">MySQL ✓</td></tr>
+        <tr><td>Esquema</td><td>Dinámico</td><td>Estricto — garantiza consistencia</td><td class="win">MySQL ✓</td></tr>
+        <tr><td>Integridad ACID</td><td>Parcial</td><td>Completa por defecto</td><td class="win">MySQL ✓</td></tr>
+        <tr><td>Relaciones</td><td>Referencias manuales</td><td>Llaves foráneas nativas</td><td class="win">MySQL ✓</td></tr>
+        <tr><td>Consultas</td><td>Pipeline de agregación</td><td>SQL estándar — ampliamente conocido</td><td class="win">MySQL ✓</td></tr>
+        <tr><td>Escalabilidad</td><td>Horizontal (múltiples servidores)</td><td>Vertical (mejor hardware)</td><td>Similar para micronegocio</td></tr>
+        <tr><td>Inventario Variable</td><td>Muy flexible</td><td>Adaptable con categorías</td><td>Similar</td></tr>
+        <tr><td>Herramienta visual</td><td>MongoDB Compass</td><td>phpMyAdmin — muy accesible</td><td class="win">MySQL ✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 4 — MODELO E-R -->
+<section id="er">
+  <span class="section-badge">4 · Modelo Entidad–Relación</span>
+  <h2>Diseño <span class="accent">E-R</span> del Sistema</h2>
+  <p class="section-desc">Se identificaron las entidades principales del negocio Novedades Nay's, sus atributos y relaciones, representando gráficamente la estructura de la información.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>No</th><th>Entidad</th><th>Atributos</th><th>Clave Primaria</th><th>Relación</th><th>Cardinalidad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Empleado</td><td>Nombre, Número</td><td>Id_empleado</td><td>Atiende</td><td>1:N</td></tr>
+        <tr><td>2</td><td>Cliente</td><td>Nombre, Teléfono, Dirección</td><td>Id_cliente</td><td>Compra</td><td>1:N</td></tr>
+        <tr><td>3</td><td>Producto</td><td>Nombre, Precio, Stock</td><td>Id_producto</td><td>Contiene</td><td>N:N</td></tr>
+        <tr><td>4</td><td>Proveedor</td><td>Teléfono, Dirección, Nombre</td><td>Id_proveedor</td><td>Distribuido por</td><td>1:N</td></tr>
+        <tr><td>5</td><td>Venta</td><td>Fecha, Total, Monto, Precio</td><td>Id_venta</td><td>Contiene</td><td>N:N</td></tr>
+        <tr><td>6</td><td>Categoría</td><td>Descripción, Nombre</td><td>Id_venta</td><td>Se organiza</td><td>1:N</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 5 — TABLAS -->
+<section id="tablas">
+  <span class="section-badge">5 · Estructura de Tablas</span>
+  <h2>Diseño de <span class="accent">Base de Datos</span></h2>
+  <p class="section-desc">Seis tablas normalizadas que cubren todas las operaciones críticas de Novedades Nay's, con llaves primarias y foráneas para integridad referencial.</p>
+
+  <div class="entity-grid">
+    <div class="entity-card">
+      <div class="entity-head pink">👤 CLIENTES</div>
+      <div class="entity-field"><span class="pk-badge">PK</span> id_cliente <span class="field-type">INT AI</span></div>
+      <div class="entity-field">nombre <span class="field-type">VARCHAR(50)</span></div>
+      <div class="entity-field">telefono <span class="field-type">VARCHAR(15)</span></div>
+      <div class="entity-field">direccion <span class="field-type">VARCHAR(100)</span></div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-head purple">🛒 PRODUCTOS</div>
+      <div class="entity-field"><span class="pk-badge">PK</span> id_producto <span class="field-type">INT AI</span></div>
+      <div class="entity-field">nombre <span class="field-type">VARCHAR(50)</span></div>
+      <div class="entity-field">categoria <span class="field-type">VARCHAR(30)</span></div>
+      <div class="entity-field">precio <span class="field-type">DECIMAL(10,2)</span></div>
+      <div class="entity-field">stock <span class="field-type">INT</span></div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-head rose">💰 VENTAS</div>
+      <div class="entity-field"><span class="pk-badge">PK</span> id_venta <span class="field-type">INT AI</span></div>
+      <div class="entity-field">fecha <span class="field-type">DATE</span></div>
+      <div class="entity-field"><span class="fk-badge">FK</span> id_cliente <span class="field-type">INT</span></div>
+      <div class="entity-field">precio <span class="field-type">DECIMAL(10,2)</span></div>
+      <div class="entity-field">categoria <span class="field-type">VARCHAR(30)</span></div>
+      <div class="entity-field">producto <span class="field-type">VARCHAR(50)</span></div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-head violet">📦 DETALLE_VENTA</div>
+      <div class="entity-field"><span class="pk-badge">PK</span> id_detalle <span class="field-type">INT AI</span></div>
+      <div class="entity-field"><span class="fk-badge">FK</span> id_venta <span class="field-type">INT</span></div>
+      <div class="entity-field"><span class="fk-badge">FK</span> id_producto <span class="field-type">INT</span></div>
+      <div class="entity-field">cantidad <span class="field-type">INT</span></div>
+      <div class="entity-field">subtotal <span class="field-type">DECIMAL(10,2)</span></div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-head indigo">🚚 PROVEEDORES</div>
+      <div class="entity-field"><span class="pk-badge">PK</span> id_proveedor <span class="field-type">INT AI</span></div>
+      <div class="entity-field">nombre <span class="field-type">VARCHAR(50)</span></div>
+      <div class="entity-field">telefono <span class="field-type">VARCHAR(15)</span></div>
+      <div class="entity-field">direccion <span class="field-type">VARCHAR(100)</span></div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-head teal">👷 EMPLEADOS</div>
+      <div class="entity-field"><span class="pk-badge">PK</span> id_empleado <span class="field-type">INT AI</span></div>
+      <div class="entity-field">nombre <span class="field-type">VARCHAR(50)</span></div>
+      <div class="entity-field">numero <span class="field-type">VARCHAR(10)</span></div>
+    </div>
+  </div>
+
+  <!-- Datos de ejemplo -->
+  <h3 style="margin-top:2rem; font-size:1rem; color:var(--purple);">📊 Datos de Ejemplo — Ventas Registradas</h3>
+  <div class="table-wrap" style="margin-top:.75rem;">
+    <table>
+      <thead>
+        <tr><th>id_venta</th><th>Precio</th><th>Fecha</th><th>id_cliente</th><th>Categoría</th><th>Producto</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>$500.00</td><td>2026-05-01</td><td>1</td><td><span class="sample-badge cat-joyeria">joyería</span></td><td>Pulsera</td></tr>
+        <tr><td>2</td><td>$560.00</td><td>2026-05-13</td><td>2</td><td><span class="sample-badge cat-peluches">peluches</span></td><td>Peluche de oso</td></tr>
+        <tr><td>3</td><td>$600.00</td><td>2026-05-02</td><td>3</td><td><span class="sample-badge cat-tazas">tazas</span></td><td>Taza personalizada para aniversario</td></tr>
+        <tr><td>4</td><td>$250.50</td><td>2026-05-02</td><td>4</td><td><span class="sample-badge cat-papeleria">papelería</span></td><td>Pegamento líquido y plumones</td></tr>
+        <tr><td>5</td><td>$1,500.00</td><td>2026-05-01</td><td>5</td><td><span class="sample-badge cat-juguetes">juguetes</span></td><td>Casa de Barbies</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 6 — NORMALIZACIÓN -->
+<section id="norm">
+  <span class="section-badge">6 · Normalización</span>
+  <h2>Normalización y <span class="accent">Estructura Técnica</span></h2>
+  <p class="section-desc">El modelo relacional de Novedades Nay's fue sometido a un proceso de normalización para eliminar redundancias y asegurar la integridad de los datos.</p>
+
+  <div class="norm-grid">
+    <div class="norm-card">
+      <h3>1FN — Primera Forma Normal</h3>
+      <p>Se garantiza que todos los atributos contienen valores atómicos. No existen listas ni grupos repetidos dentro de un mismo campo.</p>
+    </div>
+    <div class="norm-card">
+      <h3>2FN — Segunda Forma Normal</h3>
+      <p>Todos los atributos dependen completamente de su clave primaria. No existen dependencias parciales, ya que cada tabla tiene una clave primaria única.</p>
+    </div>
+    <div class="norm-card">
+      <h3>3FN — Tercera Forma Normal</h3>
+      <p>Se eliminaron dependencias transitivas separando la información en diferentes tablas (clientes, productos, ventas, detalle_venta), evitando duplicación de datos descriptivos.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 7 — CRUD -->
+<section id="crud">
+  <span class="section-badge">7 · Operaciones CRUD</span>
+  <h2>Crear, Leer, Actualizar y <span class="accent">Eliminar</span></h2>
+  <p class="section-desc">A través de mysql-connector-python, Python interactúa con las tablas de MySQL. Cada módulo implementa las cuatro operaciones fundamentales.</p>
+
+  <!-- CREATE -->
+  <div class="code-tabs"><div class="code-tab active">CREATE — INSERT</div></div>
+  <div class="code-block"><pre><span class="cm"># Registrar un nuevo cliente en Novedades Nay's</span>
+<span class="kw">import</span> <span class="var">mysql.connector</span>
+
+<span class="var">conn</span> = mysql.connector.<span class="fn">connect</span>(
+    host=<span class="str">"localhost"</span>, user=<span class="str">"root"</span>,
+    password=<span class="str">""</span>, database=<span class="str">"novedades_nays"</span>
+)
+<span class="var">cursor</span> = conn.<span class="fn">cursor</span>()
+
+<span class="var">sql</span> = <span class="str">"INSERT INTO clientes (nombre, telefono, direccion) VALUES (%s, %s, %s)"</span>
+<span class="var">valores</span> = (var_nombre.<span class="fn">get</span>(), var_telefono.<span class="fn">get</span>(), var_direccion.<span class="fn">get</span>())
+
+cursor.<span class="fn">execute</span>(sql, valores)
+conn.<span class="fn">commit</span>()
+<span class="fn">print</span>(<span class="str">f"Cliente registrado. ID: {cursor.lastrowid}"</span>)</pre></div>
+
+  <!-- READ -->
+  <div class="code-tabs"><div class="code-tab active">READ — SELECT</div></div>
+  <div class="code-block"><pre><span class="cm"># Buscar productos por categoría</span>
+<span class="var">sql</span> = <span class="str">"""SELECT id_producto, nombre, precio, stock
+       FROM productos
+       WHERE categoria = %s
+       ORDER BY nombre ASC"""</span>
+
+cursor.<span class="fn">execute</span>(sql, (var_categoria.<span class="fn">get</span>(),))
+<span class="var">resultados</span> = cursor.<span class="fn">fetchall</span>()
+
+<span class="kw">for</span> fila <span class="kw">in</span> resultados:
+    <span class="fn">print</span>(fila[<span class="num">1</span>], fila[<span class="num">2</span>], fila[<span class="num">3</span>])</pre></div>
+
+  <!-- UPDATE -->
+  <div class="code-tabs"><div class="code-tab active">UPDATE — SET</div></div>
+  <div class="code-block"><pre><span class="cm"># Actualizar precio de producto y descontar stock al vender</span>
+<span class="cm"># 1. Actualizar precio</span>
+cursor.<span class="fn">execute</span>(
+    <span class="str">"UPDATE productos SET precio = %s WHERE id_producto = %s"</span>,
+    (nuevo_precio, id_producto)
+)
+
+<span class="cm"># 2. Descontar stock al registrar una venta</span>
+cursor.<span class="fn">execute</span>(
+    <span class="str">"UPDATE productos SET stock = stock - %s WHERE id_producto = %s"</span>,
+    (cantidad_vendida, id_producto)
+)
+conn.<span class="fn">commit</span>()</pre></div>
+
+  <!-- DELETE -->
+  <div class="code-tabs"><div class="code-tab active">DELETE — REMOVE</div></div>
+  <div class="code-block"><pre><span class="cm"># Eliminar un producto por su id</span>
+cursor.<span class="fn">execute</span>(
+    <span class="str">"DELETE FROM productos WHERE id_producto = %s"</span>,
+    (id_seleccionado,)
+)
+conn.<span class="fn">commit</span>()
+
+<span class="kw">if</span> cursor.rowcount > <span class="num">0</span>:
+    <span class="fn">print</span>(<span class="str">"Producto eliminado correctamente"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"No se encontró el registro"</span>)</pre></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 8 — CONSULTAS SQL -->
+<section id="consultas">
+  <span class="section-badge">8 · Consultas SQL Avanzadas</span>
+  <h2>Reportes y <span class="accent">Análisis de Datos</span></h2>
+  <p class="section-desc">Consultas SQL para generar reportes y estadísticas del negocio directamente desde MySQL.</p>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <span class="pipe-icon">📥</span>
+      <span class="pipe-label">FROM</span>
+      <span class="pipe-sub">Tabla origen</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <span class="pipe-icon">🔎</span>
+      <span class="pipe-label">WHERE</span>
+      <span class="pipe-sub">Filtra filas</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <span class="pipe-icon">📦</span>
+      <span class="pipe-label">GROUP BY</span>
+      <span class="pipe-sub">Agrupa datos</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <span class="pipe-icon">🔢</span>
+      <span class="pipe-label">ORDER BY</span>
+      <span class="pipe-sub">Ordena resultados</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <span class="pipe-icon">✂️</span>
+      <span class="pipe-label">LIMIT</span>
+      <span class="pipe-sub">Limita cantidad</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <span class="pipe-icon">📤</span>
+      <span class="pipe-label">Resultado</span>
+      <span class="pipe-sub">Datos procesados</span>
+    </div>
+  </div>
+
+  <div class="code-tabs"><div class="code-tab active">SQL — Reportes del Negocio</div></div>
+  <div class="code-block"><pre><span class="cm">-- REPORTE 1: Productos más vendidos (Top 5)</span>
+<span class="kw">SELECT</span> <span class="var">v.producto</span>, <span class="fn">COUNT</span>(<span class="var">v.id_venta</span>) <span class="kw">AS</span> total_ventas,
+       <span class="fn">SUM</span>(<span class="var">v.precio</span>) <span class="kw">AS</span> ingresos_totales
+<span class="kw">FROM</span> <span class="var">ventas</span> v
+<span class="kw">GROUP BY</span> <span class="var">v.producto</span>
+<span class="kw">ORDER BY</span> total_ventas <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;
+
+<span class="cm">-- REPORTE 2: Total de ingresos del mes</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(<span class="var">precio</span>) <span class="kw">AS</span> total_ingresos,
+       <span class="fn">COUNT</span>(*) <span class="kw">AS</span> num_ventas
+<span class="kw">FROM</span> <span class="var">ventas</span>
+<span class="kw">WHERE</span> <span class="fn">MONTH</span>(<span class="var">fecha</span>) = <span class="fn">MONTH</span>(<span class="fn">CURDATE</span>())
+  <span class="kw">AND</span> <span class="fn">YEAR</span>(<span class="var">fecha</span>) = <span class="fn">YEAR</span>(<span class="fn">CURDATE</span>());
+
+<span class="cm">-- REPORTE 3: Ventas por categoría</span>
+<span class="kw">SELECT</span> <span class="var">categoria</span>, <span class="fn">SUM</span>(<span class="var">precio</span>) <span class="kw">AS</span> total,
+       <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cantidad
+<span class="kw">FROM</span> <span class="var">ventas</span>
+<span class="kw">GROUP BY</span> <span class="var">categoria</span>
+<span class="kw">ORDER BY</span> total <span class="kw">DESC</span>;
+
+<span class="cm">-- REPORTE 4: Productos con stock bajo</span>
+<span class="kw">SELECT</span> <span class="var">nombre</span>, <span class="var">categoria</span>, <span class="var">stock</span>
+<span class="kw">FROM</span> <span class="var">productos</span>
+<span class="kw">WHERE</span> <span class="var">stock</span> &lt; <span class="num">5</span>
+<span class="kw">ORDER BY</span> <span class="var">stock</span> <span class="kw">ASC</span>;</pre></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Cláusula SQL</th><th>Función</th><th>Uso en Nay's</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>WHERE</strong></td><td>Filtra filas por condición</td><td>Filtrar ventas por mes o categoría</td></tr>
+        <tr><td><strong>GROUP BY</strong></td><td>Agrupa y permite acumuladores (SUM, COUNT)</td><td>Calcular total de ingresos por producto</td></tr>
+        <tr><td><strong>ORDER BY</strong></td><td>Ordena resultados ASC/DESC</td><td>Mostrar los más vendidos en orden</td></tr>
+        <tr><td><strong>LIMIT</strong></td><td>Restringe número de filas devueltas</td><td>Top 5 de productos más vendidos</td></tr>
+        <tr><td><strong>JOIN</strong></td><td>Combina datos de varias tablas</td><td>Venta + Producto + Cliente en un reporte</td></tr>
+        <tr><td><strong>HAVING</strong></td><td>Filtra grupos después del GROUP BY</td><td>Categorías con ingresos mayores a $1,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 9 — INSTALACIÓN -->
+<section>
+  <span class="section-badge">9 · Configuración del Entorno</span>
+  <h2>Instalación y <span class="accent">Pasos de Configuración</span></h2>
+
+  <div class="install-steps">
+    <div class="install-step">
+      <div class="step-num">1</div>
+      <div class="step-body"><h4>Instalar Python 3.10+ <span class="req-badge req">✅ Requerido</span></h4><p>Descargar de python.org — activar "Add Python to PATH"</p></div>
+    </div>
+    <div class="install-step">
+      <div class="step-num">2</div>
+      <div class="step-body"><h4>Instalar XAMPP <span class="req-badge req">✅ Requerido</span></h4><p>Incluye MySQL y phpMyAdmin. Activar módulo MySQL en el panel</p></div>
+    </div>
+    <div class="install-step">
+      <div class="step-num">3</div>
+      <div class="step-body"><h4>Importar la base de datos <span class="req-badge req">✅ Requerido</span></h4><p>Abrir phpMyAdmin e importar el archivo <code>novedades_nays.sql</code></p></div>
+    </div>
+    <div class="install-step">
+      <div class="step-num">4</div>
+      <div class="step-body"><h4>Instalar mysql-connector <span class="req-badge req">✅ Requerido</span></h4><p><code>pip install mysql-connector-python</code></p></div>
+    </div>
+    <div class="install-step">
+      <div class="step-num">5</div>
+      <div class="step-body"><h4>Instalar phpMyAdmin <span class="req-badge opt">⚪ Opcional</span></h4><p>Ya incluido con XAMPP. Permite explorar las tablas visualmente</p></div>
+    </div>
+    <div class="install-step">
+      <div class="step-num">6</div>
+      <div class="step-body"><h4>Ejecutar el sistema <span class="req-badge req">✅ Requerido</span></h4><p><code>python mainmenu.py</code></p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECCIÓN 10 — PRUEBAS -->
+<section id="pruebas">
+  <span class="section-badge">10 · Pruebas Realizadas</span>
+  <h2>Validación del <span class="accent">Sistema</span></h2>
+  <p class="section-desc">Se ejecutaron 10 casos de prueba cubriendo todos los módulos y operaciones del sistema MicroAdmin SQL — Novedades Nay's.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Caso de Prueba</th><th>Módulo</th><th>Operación</th><th>Resultado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Registrar nuevo producto</td><td>Productos</td><td>CREATE</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>2</td><td>Actualizar precio de producto</td><td>Productos</td><td>UPDATE</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>3</td><td>Eliminar producto existente</td><td>Productos</td><td>DELETE</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>4</td><td>Registrar nuevo cliente</td><td>Clientes</td><td>CREATE</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>5</td><td>Buscar cliente por nombre</td><td>Clientes</td><td>READ</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>6</td><td>Registrar venta — descuenta stock</td><td>Ventas</td><td>CREATE + UPDATE</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>7</td><td>Consultar ventas por categoría</td><td>Ventas</td><td>READ + GROUP BY</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>8</td><td>Reporte de productos más vendidos</td><td>Reportes</td><td>SELECT + COUNT</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>9</td><td>Alerta de stock bajo</td><td>Productos</td><td>SELECT + WHERE</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+        <tr><td>10</td><td>Conexión a MySQL</td><td>Sistema</td><td>CONNECT</td><td><span class="test-result pass">✅ Correcto</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap" style="margin-top:2rem;">
+    <h3 style="font-size:1rem; color:var(--purple); margin-bottom:.75rem;">⚠️ Problemas Encontrados y Soluciones</h3>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Conexión rechazada al iniciar</td><td>Servicio MySQL inactivo en XAMPP</td><td>Verificar que MySQL esté activo en el panel de XAMPP antes de ejecutar.</td></tr>
+        <tr><td>2</td><td>Registros con campos vacíos</td><td>Sin validación en formularios</td><td>Agregar validaciones en todos los formularios antes de ejecutar INSERT.</td></tr>
+        <tr><td>3</td><td>Stock no se actualizaba al vender</td><td>Faltaba el UPDATE tras el INSERT</td><td>Agregar UPDATE con stock = stock - cantidad tras cada venta registrada.</td></tr>
+        <tr><td>4</td><td>Error de llave foránea al eliminar</td><td>Registro referenciado en otra tabla</td><td>Eliminar primero los registros hijos (detalle_venta) antes del padre (venta).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONCLUSIONES -->
+<section>
+  <span class="section-badge">✨ Conclusiones</span>
+  <h2>Aprendizajes del <span class="accent">Equipo</span></h2>
+  <div class="conclusion-grid">
+    <div class="conc-card">
+      <span class="conc-icon">🗄️</span>
+      <h3>MySQL Relacional en la Práctica</h3>
+      <p>Integridad referencial, tablas normalizadas y SQL estándar. Ideal para un negocio de venta al detalle con relaciones claras entre entidades.</p>
+    </div>
+    <div class="conc-card">
+      <span class="conc-icon">🐍</span>
+      <h3>Python + MySQL Connector</h3>
+      <p>Integración sencilla y robusta. Una sola clase de conexión centraliza el acceso a todas las tablas del sistema.</p>
+    </div>
+    <div class="conc-card">
+      <span class="conc-icon">📚</span>
+      <h3>Aprendizajes del Equipo</h3>
+      <p>Programación OOP aplicada, diseño de BD relacional, GUI con Tkinter, SQL CRUD real y organización modular de proyectos.</p>
+    </div>
+    <div class="conc-card">
+      <span class="conc-icon">🚀</span>
+      <h3>Ventajas del Modelo Relacional</h3>
+      <p>Integridad ACID completa, consultas SQL expresivas, herramientas accesibles como phpMyAdmin y gran soporte comunitario.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>
+    <strong>Equipo de Desarrollo</strong><br/>
+    Nieto Santillán Magali · Flores González Zadquiel Alexander · Trujillo Manzo Alondra Bersalet · Consuelo Galván Jonathan
+  </p>
+  <p class="footer-line" style="margin-top:.75rem;">
+    <strong>Docente:</strong> Sonia Arlette Sánchez Gasca &nbsp;|&nbsp;
+    <strong>Institución:</strong> CECyTEM — Estado de México &nbsp;|&nbsp;
+    <strong>Grupo:</strong> 403, 4.º Semestre, Programación &nbsp;|&nbsp;
+    <strong>Fecha:</strong> Junio 2026
+  </p>
+  <p class="footer-line" style="margin-top:.5rem;">
+    🛍️ <strong>MicroAdmin SQL — Novedades Nay's</strong> · Desarrollado con <strong>Python 3</strong> + <strong>MySQL</strong> + <strong>Tkinter</strong>
+  </p>
+</footer>
+
+</body>
+</html>
